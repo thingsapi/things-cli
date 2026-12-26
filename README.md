@@ -1,6 +1,6 @@
 # Things Python CLI
 
-A simple Python 3 CLI to read your [Things app](https://culturedcode.com/things) data using the [things.py API](https://github.com/thingsapi/things.py/).
+A simple Python 3 CLI to read your [Things app](https://culturedcode.com/things) data using the [things.py API](https://github.com/thingsapi/things.py/), and write to it through the official Things MCP server.
 
 [![Build Status](https://github.com/thingsapi/things-cli/workflows/Build-Test/badge.svg)](https://github.com/thingsapi/things-cli/actions)
 [![Coverage Status](https://codecov.io/gh/thingsapi/things-cli/branch/master/graph/badge.svg?token=dJbdYWeg7d)](https://codecov.io/gh/thingsapi/things-cli)
@@ -14,6 +14,7 @@ A simple Python 3 CLI to read your [Things app](https://culturedcode.com/things)
 
 - [Install](#install)
 - [Examples](#examples)
+- [Writing](#writing)
 - [Screenshots](#screenshots)
 
 ## Install
@@ -22,6 +23,12 @@ A simple Python 3 CLI to read your [Things app](https://culturedcode.com/things)
 $ pip3 install things-cli
 # or
 $ git clone https://github.com/thingsapi/things-cli && cd things-cli && make install
+```
+
+Run directly from the checkout without installing (needs [uv](https://docs.astral.sh/uv/)):
+
+```sh
+$ ./bin/things-cli today
 ```
 
 ## Examples
@@ -68,7 +75,7 @@ $ git clone https://github.com/thingsapi/things-cli && cd things-cli && make ins
 % things-cli -h
 usage: cli.py [-h] [-p FILTER_PROJECT] [-a FILTER_AREA] [-t FILTER_TAG] [-e] [-o] [-j] [-c] [-g] [-r] [-d DATABASE] [--version] command ...
 
-Simple read-only Thing 3 CLI.
+Simple Thing 3 CLI.
 
 positional arguments:
   command
@@ -90,6 +97,8 @@ positional arguments:
     deadlines           Shows tasks with due dates
     feedback            Give feedback
     search              Searches for a specific task
+    add                 Adds a to-do
+    complete            Completes a to-do by title
 
 optional arguments:
   -h, --help            show this help message and exit
@@ -109,6 +118,23 @@ optional arguments:
                         set path to database
   --version, -v         show program's version number and exit
 ```
+
+## Writing
+
+Write commands use the MCP server bundled with Things 3.26 and later. The helper is looked up at `/Applications/Things3.app/Contents/MacOS/thingscli`, then `PATH`; set `THINGSCLI` to override the command. From the checkout, use `./bin/things-cli` in place of `things-cli`.
+
+```shell
+% things-cli add "Buy batteries" --area Home
+Created: Buy batteries (2Ukg8I2nLukhyEM7wYiBeb)
+
+% things-cli add "Plan trip" --project Travel --notes "Bring a map" --when evening --deadline 2027-01-01
+Created: Plan trip (RLZroza3jz0XPs3uAlynS7)
+
+% things-cli complete "Buy batteries"
+Completed: Buy batteries (2Ukg8I2nLukhyEM7wYiBeb)
+```
+
+`add` accepts `--area`, `--project`, `--notes`, `--when`, and `--deadline`. `complete` matches open to-dos by title and changes nothing if several match.
 
 ## Screenshots
 
