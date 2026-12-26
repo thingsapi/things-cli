@@ -2,6 +2,7 @@
 
 """Module documentation goes here."""
 
+import argparse
 import contextlib
 import io
 import json
@@ -254,8 +255,71 @@ class ThingsCLICase(unittest.TestCase):
         )
         self.assertEqual(code, 1)
         self.assertIn("Area not found: Missing", stderr)
+        self.assertIn("Available areas:", stderr)
+        self.assertIn("Home (area-home)", stderr)
         self.assertEqual(final["todos"], [])
         self.assertNotIn("CreateOrUpdateItems", [c["name"] for c in final["calls"]])
+
+    def test_add_todo_unknown_project(self):
+        """Fail add if the project title does not exist and list choices."""
+        code, _, stderr, final = self._run_cli(
+            ["add", "Buy batteries", "--project", "Missing"],
+            self._state(
+                projects=[
+                    {
+                        "id": "project-travel",
+                        "type": "project",
+                        "attributes": {"title": "Travel"},
+                    },
+                    {
+                        "id": "project-work",
+                        "type": "project",
+                        "attributes": {"title": "Work"},
+                    },
+                ]
+            ),
+        )
+        self.assertEqual(code, 1)
+        self.assertIn("Project not found: Missing", stderr)
+        self.assertIn("Available projects:", stderr)
+        self.assertIn("Travel (project-travel)", stderr)
+        self.assertIn("Work (project-work)", stderr)
+        self.assertLess(
+            stderr.index("Travel (project-travel)"),
+            stderr.index("Work (project-work)"),
+        )
+        self.assertEqual(final["todos"], [])
+
+    def test_add_completion_and_parser_wiring(self):
+        """Complete area/project titles from the database and wire both options."""
+        parser = self.things3_cli.get_parser()
+        args = parser.parse_args(["-d", "tests/main.sqlite", "add", "Buy batteries"])
+        self.assertEqual(
+            cli.complete_area_titles(prefix="Area", parsed_args=args),
+            ["Area 1", "Area 2", "Area 3"],
+        )
+        self.assertEqual(
+            cli.complete_project_titles(prefix="Project", parsed_args=args),
+            ["Project in Area 1", "Project without Area"],
+        )
+        self.assertEqual(
+            cli.complete_area_titles(prefix="Missing", parsed_args=args), []
+        )
+        self.assertEqual(
+            cli.complete_area_titles(
+                prefix="", parsed_args=argparse.Namespace(database="/nonexistent")
+            ),
+            [],
+        )
+        subparsers = next(
+            action
+            for action in parser._actions  # pylint: disable=protected-access
+            if getattr(action, "choices", None) and "add" in action.choices
+        )
+        add_parser = subparsers.choices["add"]
+        actions = {action.dest: action for action in add_parser._actions}
+        self.assertIs(actions["area"].completer, cli.complete_area_titles)
+        self.assertIs(actions["project"].completer, cli.complete_project_titles)
 
     def test_add_todo_multiple_areas(self):
         """Fail add if several areas have the requested title."""

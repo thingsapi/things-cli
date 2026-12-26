@@ -22,6 +22,27 @@ import things as api
 from things_cli import __version__, mcp
 
 
+def _complete_titles(command, prefix, parsed_args):
+    """Complete Things titles from the database for argcomplete."""
+    database = getattr(parsed_args, "database", None)
+    try:
+        items = getattr(api, command)(filepath=database)
+    except Exception:  # pylint: disable=broad-except
+        return []
+    titles = sorted({item["title"] for item in items if item.get("title")})
+    return [title for title in titles if title.startswith(prefix)]
+
+
+def complete_area_titles(prefix="", parsed_args=None, **_kwargs):
+    """Complete area titles for `add --area`."""
+    return _complete_titles("areas", prefix, parsed_args)
+
+
+def complete_project_titles(prefix="", parsed_args=None, **_kwargs):
+    """Complete project titles for `add --project`."""
+    return _complete_titles("projects", prefix, parsed_args)
+
+
 class ThingsCLI:  # pylint: disable=too-many-instance-attributes
     """A simple Python 3 CLI to read your Things app data."""
 
@@ -270,8 +291,14 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
         ################################
         add_parser = subparsers.add_parser("add", help="Adds a to-do")
         add_parser.add_argument("title", help="Title of the to-do")
-        add_parser.add_argument("--area", help="Area title")
-        add_parser.add_argument("--project", help="Project title")
+        area_argument = add_parser.add_argument(
+            "--area", help="Area title (list them with 'things-cli areas')"
+        )
+        area_argument.completer = complete_area_titles
+        project_argument = add_parser.add_argument(
+            "--project", help="Project title (list them with 'things-cli projects')"
+        )
+        project_argument.completer = complete_project_titles
         add_parser.add_argument("--notes", help="Notes in Markdown")
         add_parser.add_argument(
             "--when", help="When: evening, anytime, someday or YYYY-MM-DD[@HH:MM]"

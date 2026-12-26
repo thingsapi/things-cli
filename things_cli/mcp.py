@@ -221,6 +221,18 @@ def _multiple_matches(label, title, items):
     return "\n".join(lines)
 
 
+def _available_items_message(kind, title, items):
+    lines = [f"{kind.capitalize()} not found: {title}", f"Available {kind}s:"]
+    ordered = sorted(
+        items,
+        key=lambda item: normalize_title(item.get("attributes", {}).get("title", "")),
+    )
+    for item in ordered:
+        item_title = item.get("attributes", {}).get("title", "")
+        lines.append(f"  {item_title} ({item.get('id', '?')})")
+    return "\n".join(lines)
+
+
 def resolve_container(client, kind, title):
     """Resolve an area or project title to its id."""
     matches = find_items(client, types=[kind], title=title)
@@ -231,6 +243,9 @@ def resolve_container(client, kind, title):
         if normalize_title(item.get("attributes", {}).get("title")) == wanted
     ]
     if not exact:
+        available = find_items(client, types=[kind])
+        if available:
+            raise MCPError(_available_items_message(kind, title, available))
         raise MCPError(f"{kind.capitalize()} not found: {title}")
     if len(exact) > 1:
         raise MCPError(_multiple_matches(f"{kind}s", title, exact))

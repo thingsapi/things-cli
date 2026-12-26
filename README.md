@@ -134,7 +134,7 @@ Created: Plan trip (RLZroza3jz0XPs3uAlynS7)
 Completed: Buy batteries (2Ukg8I2nLukhyEM7wYiBeb)
 ```
 
-`add` accepts `--area`, `--project`, `--notes`, `--when`, and `--deadline`. `complete` matches open to-dos by title and changes nothing if several match.
+`add` accepts `--area`, `--project`, `--notes`, `--when`, and `--deadline`. `complete` matches open to-dos by title and changes nothing if several match. `--area` and `--project` support shell completion; unknown names list the available areas or projects with their UUIDs. Use `things-cli areas` and `things-cli projects` to list them directly.
 
 ## Screenshots
 
