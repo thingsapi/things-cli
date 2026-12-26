@@ -97,7 +97,7 @@ lint: code-style code-lint  ## Lint everything
 
 deps-update: ## Update the dependencies
 	@type uv >/dev/null 2>&1 || (echo "Run 'brew install uv' first." >&2 ; exit 1)
-	@uv pip compile --upgrade --python-version 3.9 --custom-compile-command "make deps-update" requirements.in -o requirements.txt
+	@uv pip compile --upgrade --python-version 3.11 --custom-compile-command "make deps-update" requirements.in -o requirements.txt
 
 deps-install: ## Install the dependencies
 	@#type $(PIPENV) >/dev/null 2>&1 || (echo "Run '$(PIP) install pipenv' first." >&2 ; exit 1)
