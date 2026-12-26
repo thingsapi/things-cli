@@ -291,11 +291,11 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
         area_argument = add_parser.add_argument(
             "--area", help="Area title (list them with 'things-cli areas')"
         )
-        area_argument.completer = complete_area_titles
+        area_argument.completer = complete_area_titles  # ty: ignore[missing-attribute]
         project_argument = add_parser.add_argument(
             "--project", help="Project title (list them with 'things-cli projects')"
         )
-        project_argument.completer = complete_project_titles
+        project_argument.completer = complete_project_titles  # ty: ignore[missing-attribute]
         add_parser.add_argument("--notes", help="Notes in Markdown")
         add_parser.add_argument(
             "--when", help="When: evening, anytime, someday or YYYY-MM-DD[@HH:MM]"
