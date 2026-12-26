@@ -256,7 +256,7 @@ def resolve_container(client, kind, title):
     return exact[0]["id"]
 
 
-def add_todo(
+def add_todo(  # pylint: disable=too-many-arguments,too-many-positional-arguments
     client, title, area=None, project=None, notes=None, when=None, deadline=None
 ):
     """Create a to-do through the Things MCP server and return it."""
