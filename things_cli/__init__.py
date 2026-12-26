@@ -1,4 +1,4 @@
-"""A simple Python 3 CLI to read your Things app data."""
+"""A simple Python 3 CLI to read and write your Things app data."""
 
 __author__ = "Alexander Willner"
 __copyright__ = "2023 Alexander Willner"

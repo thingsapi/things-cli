@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "things-cli"
 dynamic = ["version"]
-description = "A simple Python 3 CLI to read your Things app data."
+description = "A simple Python 3 CLI to read and write your Things app data."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
