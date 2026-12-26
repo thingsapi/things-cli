@@ -10,3 +10,6 @@ htmlcov/
 *.opml
 .mypy_cache
 *.pyc
+.venv/
+.pytest_cache/
+coverage.xml

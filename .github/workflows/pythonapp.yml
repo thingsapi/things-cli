@@ -17,8 +17,7 @@ jobs:
         python-version: 3.11
     - name: Install dependencies
       run: |
-        python -m pip install --upgrade pip
-        pip install pipenv
+        python -m pip install --upgrade pip uv
         make deps-install
     - name: Run lint
       run: |
