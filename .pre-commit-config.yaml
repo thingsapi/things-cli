@@ -18,14 +18,13 @@ repos:
     hooks:
     -   id: ty
         name: ty
-        entry: ty check --ignore import-not-found things_cli tests setup.py
+        entry: uv run --group dev ty check things_cli tests
         language: system
         types: [python]
         pass_filenames: false
-    -   id: unittest
-        name: unittest
-        entry: make test
-        language: python
-        'types': [python]
+    -   id: pytest
+        name: pytest
+        entry: uv run --group dev pytest
+        language: system
+        types: [python]
         pass_filenames: false
-        stages: [pre-commit]
