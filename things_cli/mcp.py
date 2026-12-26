@@ -11,6 +11,7 @@ import unicodedata
 
 from things_cli import __version__
 
+
 THINGSCLI_ENV = "THINGSCLI"
 DEFAULT_THINGSCLI = "/Applications/Things3.app/Contents/MacOS/thingscli"
 MCP_PROTOCOL_VERSION = "2025-11-25"
@@ -42,16 +43,19 @@ class MCPClient:
     """Newline-delimited JSON-RPC client for `thingscli mcp`."""
 
     def __init__(self, command=None):
+        """Set up the client with an optional thingscli command."""
         self.command = list(command) if command else find_thingscli()
         self.process = None
         self._buffer = b""
         self._next_id = 1
 
     def __enter__(self):
+        """Start the server and return this client."""
         self.start()
         return self
 
     def __exit__(self, *_exc):
+        """Stop the server."""
         self.close()
 
     def start(self):

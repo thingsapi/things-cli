@@ -4,11 +4,12 @@ import json
 import os
 import sys
 
+
 STATE_PATH = os.environ["FAKE_MCP_STATE"]
 
 
 def load_state():
-    with open(STATE_PATH, "r", encoding="utf-8") as state_file:
+    with open(STATE_PATH, encoding="utf-8") as state_file:
         return json.load(state_file)
 
 

@@ -2,14 +2,14 @@
 
 import os
 
-from setuptools import find_packages, setup  # type: ignore
+from setuptools import find_packages, setup
 
 
 def package_files(directory):
     """Automatically add data resources."""
     paths = []
     # pylint: disable=unused-variable
-    for (path, _directories, filenames) in os.walk(directory):
+    for path, _directories, filenames in os.walk(directory):
         for filename in filenames:
             paths.append((directory, [os.path.join(path, filename)]))
     return paths
@@ -27,7 +27,7 @@ OPTIONS = {
 }
 
 
-with open("README.md", "r") as fh:
+with open("README.md") as fh:
     LONG_DESRIPTION = fh.read()
 
 setup(
