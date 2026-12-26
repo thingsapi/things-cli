@@ -9,4 +9,8 @@ htmlcov/
 *.csv
 *.opml
 .mypy_cache
+.ruff_cache
 *.pyc
+.venv/
+.pytest_cache/
+coverage.xml
