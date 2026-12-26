@@ -19,6 +19,9 @@ A simple Python 3 CLI to read your [Things app](https://culturedcode.com/things)
 ## Install
 
 ```sh
+$ brew trust thingsapi/tap
+$ brew install thingsapi/tap/things-cli
+# or
 $ uv tool install things-cli
 # or
 $ pip3 install things-cli

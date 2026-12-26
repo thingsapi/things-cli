@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Global filters accept area/project titles or UUIDs
 - `bin/things-cli` launcher to run the CLI from the checkout without installing it
 - `pyproject.toml` with hatchling packaging, `uv.lock`, and a dev dependency group
+- Public Homebrew tap at `thingsapi/homebrew-tap`
 - Ruff and ty checks, a Python 3.11-3.15 CI matrix, Dependabot, and pinned GitHub Actions
 - Pytest test suite with a dynamic fixture date and branch coverage reporting
 - Task notes in text/Markdown output (#21)
