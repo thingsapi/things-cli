@@ -9,4 +9,5 @@ htmlcov/
 *.csv
 *.opml
 .mypy_cache
+.ruff_cache
 *.pyc

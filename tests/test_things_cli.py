@@ -27,9 +27,8 @@ class ThingsCLICase(unittest.TestCase):
     def test_methods(self):
         """Invoke all commands."""
         parser = self.things3_cli.get_parser()
-        for command in parser._subparsers._actions[
-            1
-        ].choices:  # noqa # pylint: disable=protected-access
+        subparsers_action = parser._subparsers._actions[1]
+        for command in subparsers_action.choices:
             if command not in ["feedback", "search", "logtoday", "createdtoday"]:
                 args = parser.parse_args([command])
                 self._test_main(args, " ")
