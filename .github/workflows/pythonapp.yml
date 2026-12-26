@@ -3,6 +3,7 @@ name: Build-Test
 on: [push]
 env:
   CI: true
+  CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
 jobs:
   test:
@@ -29,6 +30,7 @@ jobs:
         pip install coverage
         make test
     - name: "Upload coverage to Codecov"
-      uses: codecov/codecov-action@v1
+      if: ${{ env.CODECOV_TOKEN != '' }}
+      uses: codecov/codecov-action@v7
       with:
         fail_ci_if_error: true
