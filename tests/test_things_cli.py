@@ -32,9 +32,7 @@ class ThingsCLICase(unittest.TestCase):
     def test_methods(self):
         """Invoke all commands."""
         parser = self.things3_cli.get_parser()
-        for command in parser._subparsers._actions[
-            1
-        ].choices:  # noqa # pylint: disable=protected-access
+        for command in parser._subparsers._actions[1].choices:  # noqa # pylint: disable=protected-access
             if command not in [
                 "feedback",
                 "search",
@@ -135,13 +133,14 @@ class ThingsCLICase(unittest.TestCase):
             args = self.things3_cli.get_parser().parse_args(argv)
             with mock.patch.dict(os.environ, env):
                 try:
-                    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(
-                        stderr
+                    with (
+                        contextlib.redirect_stdout(stdout),
+                        contextlib.redirect_stderr(stderr),
                     ):
                         self.things3_cli.main(args)
                 except SystemExit as exc:
                     code = exc.code
-            with open(state_path, "r", encoding="utf-8") as state_file:
+            with open(state_path, encoding="utf-8") as state_file:
                 final_state = json.load(state_file)
         return code, stdout.getvalue(), stderr.getvalue(), final_state
 
@@ -373,9 +372,11 @@ class ThingsCLICase(unittest.TestCase):
         """Report a clear error if thingscli cannot be started."""
         args = self.things3_cli.get_parser().parse_args(["add", "Buy batteries"])
         stderr = io.StringIO()
-        with mock.patch.dict(
-            os.environ, {"THINGSCLI": "/nonexistent/thingscli"}
-        ), self.assertRaises(SystemExit) as context, contextlib.redirect_stderr(stderr):
+        with (
+            mock.patch.dict(os.environ, {"THINGSCLI": "/nonexistent/thingscli"}),
+            self.assertRaises(SystemExit) as context,
+            contextlib.redirect_stderr(stderr),
+        ):
             self.things3_cli.main(args)
         self.assertEqual(context.exception.code, 1)
         self.assertIn("Could not start thingscli mcp", stderr.getvalue())
@@ -385,16 +386,17 @@ class ThingsCLICase(unittest.TestCase):
         with mock.patch.dict(os.environ, {"THINGSCLI": ""}):
             with mock.patch("things_cli.mcp.os.path.exists", return_value=True):
                 self.assertEqual(mcp.find_thingscli(), [mcp.DEFAULT_THINGSCLI])
-            with mock.patch(
-                "things_cli.mcp.os.path.exists", return_value=False
-            ), mock.patch("things_cli.mcp.shutil.which", return_value="/opt/thingscli"):
+            with (
+                mock.patch("things_cli.mcp.os.path.exists", return_value=False),
+                mock.patch(
+                    "things_cli.mcp.shutil.which", return_value="/opt/thingscli"
+                ),
+            ):
                 self.assertEqual(mcp.find_thingscli(), ["/opt/thingscli"])
-            with mock.patch(
-                "things_cli.mcp.os.path.exists", return_value=False
-            ), mock.patch(
-                "things_cli.mcp.shutil.which", return_value=None
-            ), self.assertRaises(
-                mcp.MCPError
+            with (
+                mock.patch("things_cli.mcp.os.path.exists", return_value=False),
+                mock.patch("things_cli.mcp.shutil.which", return_value=None),
+                self.assertRaises(mcp.MCPError),
             ):
                 mcp.find_thingscli()
 
