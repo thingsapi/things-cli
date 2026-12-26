@@ -2,7 +2,7 @@
 
 """A simple Python 3 CLI to read and write your Things app data."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import sys
 import webbrowser
@@ -191,10 +191,48 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
             dry_run=args.dry_run,
         )
 
+    def _print_all(self, defaults):
+        """Print all tasks grouped by list."""
+        inbox = api.inbox(**defaults)
+        today = api.today(**defaults)
+        upcoming = api.upcoming(**defaults)
+        anytime = api.anytime(**defaults)
+        someday = api.someday(**defaults)
+        logbook = api.logbook(**defaults)
+        no_area = api.projects(**defaults)
+        areas = api.areas(**defaults)
+        structure = [
+            {"title": "Inbox", "items": inbox},
+            {"title": "Today", "items": today},
+            {"title": "Upcoming", "items": upcoming},
+            {"title": "Anytime", "items": anytime},
+            {"title": "Someday", "items": someday},
+            {"title": "Logbook", "items": logbook},
+            {"title": "No Area", "items": no_area},
+            {"title": "Areas", "items": areas},
+        ]
+        self.print_tasks(structure)
+
+    def _print_log(self, command, defaults, args):
+        """Print completed tasks for a relative or explicit date."""
+        if command == "logtoday":
+            stop_date = datetime.now().strftime("%Y-%m-%d")
+            self.print_tasks(api.logbook(**defaults, stop_date=stop_date))
+        elif command == "logyesterday":
+            yesterday = datetime.now() - timedelta(days=1)
+            self.print_tasks(
+                api.logbook(**defaults, stop_date=yesterday.strftime("%Y-%m-%d"))
+            )
+        elif command == "logbook":
+            if args.date:
+                defaults = {**defaults, "stop_date": args.date}
+            self.print_tasks(api.logbook(**defaults))
+        else:
+            self.print_tasks(api.last("1d"))
+
     def parse_command(self, defaults: dict, args):
         """Handle given command."""
         command = args.command
-
         if command == "tags":
             defaults.pop("tag")
             defaults.pop("project")
@@ -203,33 +241,11 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
             defaults.pop("project")
 
         if command == "all":
-            inbox = api.inbox(**defaults)
-            today = api.today(**defaults)
-            upcoming = api.upcoming(**defaults)
-            anytime = api.anytime(**defaults)
-            someday = api.someday(**defaults)
-            logbook = api.logbook(**defaults)
-
-            no_area = api.projects(**defaults)
-            areas = api.areas(**defaults)
-            structure = [
-                {"title": "Inbox", "items": inbox},
-                {"title": "Today", "items": today},
-                {"title": "Upcoming", "items": upcoming},
-                {"title": "Anytime", "items": anytime},
-                {"title": "Someday", "items": someday},
-                {"title": "Logbook", "items": logbook},
-                {"title": "No Area", "items": no_area},
-                {"title": "Areas", "items": areas},
-            ]
-            self.print_tasks(structure)
-        elif command == "logtoday":
-            today = datetime.now().strftime("%Y-%m-%d")
-            result = api.logbook(**defaults, stop_date=today)
-            self.print_tasks(result)
-        elif command == "createdtoday":
-            result = api.last("1d")
-            self.print_tasks(result)
+            self._print_all(defaults)
+        elif command in ["logtoday", "logyesterday", "logbook", "createdtoday"]:
+            self._print_log(command, defaults, args)
+        elif command == "anytime":
+            self.print_tasks(api.anytime(type="to-do", **defaults))
         elif command == "upcoming":
             result = api.upcoming(**defaults)
             result.sort(key=lambda task: task["start_date"], reverse=False)

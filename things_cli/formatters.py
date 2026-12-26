@@ -121,6 +121,7 @@ def txt_dumps(tasks, indentation="", result=""):
         return result
     for task in tasks:
         title = task["title"]
+        notes = task.get("notes") or ""
         context = (
             task.get("project_title", None)
             or task.get("area_title", None)
@@ -130,7 +131,12 @@ def txt_dumps(tasks, indentation="", result=""):
         start = task.get("start_date", None)
         details = " | ".join(filter(None, [start, context]))
         result = result + f"{indentation}- {title} ({details})\n"
-        result = txt_dumps(task.get("items", []), indentation + "  ", result)
+        new_indentation = indentation + "  "
+        if notes:
+            result += "".join(
+                f"{new_indentation}{line}\n" for line in notes.split("\n")
+            )
+        result = txt_dumps(task.get("items", []), new_indentation, result)
         task.pop("items", [])
-        result = txt_dumps(task.get("checklist", []), indentation + "  ", result)
+        result = txt_dumps(task.get("checklist", []), new_indentation, result)
     return result

@@ -21,6 +21,7 @@ def test_methods(run_cli, things_db):
             "feedback",
             "search",
             "logtoday",
+            "logyesterday",
             "createdtoday",
             "add",
             "complete",
@@ -36,7 +37,7 @@ def test_methods(run_cli, things_db):
                 assert code == 0
                 assert stderr == ""
                 assert expected in stdout
-        elif command == "logtoday":
+        elif command in ["logtoday", "logyesterday"]:
             code, _, _, _ = run_cli([command])
             assert code == 0
             assert stdout
@@ -60,10 +61,29 @@ def test_noparam(capsys):
 
 
 def test_today(run_cli, things_db):
-    """Show tasks scheduled for today."""
+    """Show tasks scheduled for today including their notes."""
     code, stdout, _, _ = run_cli(["-d", things_db, "today"])
     assert code == 0
     assert "To-Do in Today" in stdout
+    assert "  With\n  Notes\n" in stdout
+
+
+def test_anytime_hides_projects(run_cli):
+    """Anytime shows to-dos only, not projects or headings."""
+    code, stdout, _, _ = run_cli(["anytime"])
+    assert code == 0
+    assert "To-Do in Anytime" in stdout
+    assert "\n- Project in Area 1 (" not in stdout
+    assert "\n- Project without Area (" not in stdout
+
+
+def test_logbook_date(run_cli):
+    """Filter logbook entries by completion date."""
+    code, stdout, _, _ = run_cli(["logbook", "--date", "2021-03-28"])
+    assert code == 0
+    assert "Completed To-Do in Project" in stdout
+    code, _, _, _ = run_cli(["logyesterday"])
+    assert code == 0
 
 
 def test_csv(run_cli, things_db):

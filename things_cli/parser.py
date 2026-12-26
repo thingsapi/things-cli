@@ -32,14 +32,16 @@ def build_parser():
         ("all", "Shows all tasks"),
         ("areas", "Shows all areas"),
         ("projects", "Shows all projects"),
-        ("logbook", "Shows completed tasks"),
         ("logtoday", "Shows tasks completed today"),
+        ("logyesterday", "Shows tasks completed yesterday"),
         ("createdtoday", "Shows tasks created today"),
         ("tags", "Shows all tags ordered by their usage"),
         ("deadlines", "Shows tasks with due dates"),
     ]:
         subparsers.add_parser(name, help=help_text)
 
+    logbook_parser = subparsers.add_parser("logbook", help="Shows completed tasks")
+    logbook_parser.add_argument("--date", help="Only tasks completed on YYYY-MM-DD")
     subparsers.add_parser("feedback", help="Give feedback")
     subparsers.add_parser("search", help="Searches for a specific task").add_argument(
         "string", help="String to search for"
