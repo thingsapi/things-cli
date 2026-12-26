@@ -2,30 +2,29 @@
 # See https://pre-commit.com/hooks.html for more hooks
 repos:
 -   repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v3.2.0
+    rev: v6.0.0
     hooks:
     -   id: trailing-whitespace
     -   id: end-of-file-fixer
     -   id: check-yaml
     -   id: check-added-large-files
--   repo: https://github.com/pycqa/isort
-    rev: 5.8.0
+-   repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
     hooks:
-    - id: isort
--   repo: https://github.com/psf/black
-    rev: 20.8b1
-    hooks:
-    -   id: black
--   repo: https://gitlab.com/pycqa/flake8
-    rev: 3.9.0
-    hooks:
-    - id: flake8
+    -   id: ruff-check
+        args: [--fix]
+    -   id: ruff-format
 -   repo: local
     hooks:
-    - id: unittest
-      name: unittest
-      entry: make test
-      language: python
-      'types': [python]
-      pass_filenames: false
-      stages: [commit]
+    -   id: ty
+        name: ty
+        entry: uv run --group dev ty check things_cli tests
+        language: system
+        types: [python]
+        pass_filenames: false
+    -   id: pytest
+        name: pytest
+        entry: uv run --group dev pytest
+        language: system
+        types: [python]
+        pass_filenames: false
