@@ -64,3 +64,15 @@ max-complexity = 10
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
 lines-after-imports = 2
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["things_cli"]
+
+[tool.coverage.report]
+fail_under = 75
+show_missing = true
+skip_covered = true
