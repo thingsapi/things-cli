@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Added
 
 - `add` and `complete` commands backed by the official Things MCP server (Things 3.26+)
@@ -22,3 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Task notes in text/Markdown output (#21)
 - `logbook --date YYYY-MM-DD` and `logyesterday` (#9)
 - `anytime` lists only to-dos, not projects or headings (#11)
+
+[Unreleased]: https://github.com/thingsapi/things-cli/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/thingsapi/things-cli/compare/v0.2.1...v0.3.0
