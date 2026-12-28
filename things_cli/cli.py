@@ -16,7 +16,7 @@ from xml.etree.ElementTree import Element, SubElement
 import argcomplete
 import things as api
 
-from things_cli import __version__
+from things_cli import __version__, mcp
 
 
 class ThingsCLI:  # pylint: disable=too-many-instance-attributes
@@ -227,7 +227,7 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
     @classmethod
     def get_parser(cls):
         """Create command line argument parser."""
-        parser = argparse.ArgumentParser(description="Simple read-only Thing 3 CLI.")
+        parser = argparse.ArgumentParser(description="Simple Thing 3 CLI.")
 
         subparsers = parser.add_subparsers(
             help="", metavar="command", required=True, dest="command"
@@ -261,6 +261,22 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
         subparsers.add_parser(
             "search", help="Searches for a specific task"
         ).add_argument("string", help="String to search for")
+
+        ################################
+        # Write support through the Things MCP server
+        ################################
+        add_parser = subparsers.add_parser("add", help="Adds a to-do")
+        add_parser.add_argument("title", help="Title of the to-do")
+        add_parser.add_argument("--area", help="Area title")
+        add_parser.add_argument("--project", help="Project title")
+        add_parser.add_argument("--notes", help="Notes in Markdown")
+        add_parser.add_argument(
+            "--when", help="When: evening, anytime, someday or YYYY-MM-DD[@HH:MM]"
+        )
+        add_parser.add_argument("--deadline", help="Deadline as YYYY-MM-DD")
+        subparsers.add_parser(
+            "complete", help="Completes a to-do by title"
+        ).add_argument("title", help="Title of the to-do")
 
         ################################
         # To be implemented in things.py
@@ -420,7 +436,54 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
             # self.things3.anonymize = self.anonymize ## not implemented
             defaults = self.defaults()
 
-            self.parse_command(defaults, args)
+            if args.command in ("add", "complete"):
+                self.parse_write_command(args)
+            else:
+                self.parse_command(defaults, args)
+
+    def parse_write_command(self, args):
+        """Handle a write command."""
+        if args.command == "add":
+            self.add_todo(args)
+        else:
+            self.complete_todo(args)
+
+    def write_via_mcp(self, action, callback):
+        """Run a write command through the Things MCP server."""
+        try:
+            with mcp.MCPClient() as client:
+                item = callback(client)
+        except mcp.MCPError as exc:
+            print(f"things-cli: {exc}", file=sys.stderr)
+            sys.exit(1)
+        if self.print_json:
+            print(json.dumps(item))
+            return
+        title = item.get("attributes", {}).get("title", "")
+        item_id = item.get("id", "")
+        suffix = f" ({item_id})" if item_id else ""
+        print(f"{action}: {title}{suffix}")
+
+    def add_todo(self, args):
+        """Add a to-do through the Things MCP server."""
+        self.write_via_mcp(
+            "Created",
+            lambda client: mcp.add_todo(
+                client,
+                args.title,
+                area=args.area,
+                project=args.project,
+                notes=args.notes,
+                when=args.when,
+                deadline=args.deadline,
+            ),
+        )
+
+    def complete_todo(self, args):
+        """Complete a to-do through the Things MCP server."""
+        self.write_via_mcp(
+            "Completed", lambda client: mcp.complete_todo(client, args.title)
+        )
 
     def parse_command(self, defaults: dict, args):
         """Handle given command."""

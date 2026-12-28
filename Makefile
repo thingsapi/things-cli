@@ -19,7 +19,7 @@ help: ## Print help for each target
 		| sort | awk 'BEGIN {FS=":.* ## "}; {printf "%-25s %s\n", $$1, $$2};'
 
 run: ## Run the code
-	@uv run python -m $(SRC_CORE).$(MAIN)
+	@./bin/things-cli
 
 install: ## Install the code
 	@uv sync
