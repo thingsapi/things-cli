@@ -143,7 +143,7 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
                 item = callback(client)
         except mcp.MCPError as exc:
             print(f"things-cli: {exc}", file=sys.stderr)
-            sys.exit(1)
+            raise SystemExit(1) from exc
         if self.print_json:
             print(json.dumps(item))
             return

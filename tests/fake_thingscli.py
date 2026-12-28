@@ -43,12 +43,14 @@ def create_or_update_items(state, arguments):
     results = []
     for requested in arguments.get("items", []):
         attributes = dict(requested.get("attributes", {}))
+        request_id = requested.get("id")
         if requested.get("operation") == "update":
             collection = state.setdefault("todos", [])
-            existing = next(
-                (item for item in collection if item.get("id") == requested.get("id")),
-                None,
-            )
+            existing = None
+            for candidate in collection:
+                if candidate.get("id") == request_id:
+                    existing = candidate
+                    break
             if existing is None:
                 return None, f"Unknown to-do id: {requested.get('id')}"
             if dry_run:

@@ -32,17 +32,9 @@ def test_add_todo_with_area(run_cli, make_state):
     }
 
 
-def test_add_todo_with_options_json(run_cli, make_state):
+def test_add_todo_with_options_json(run_cli, make_state, travel_project):
     """Add a to-do with notes, when, deadline, and JSON output."""
-    state = make_state(
-        projects=[
-            {
-                "id": "project-travel",
-                "type": "project",
-                "attributes": {"title": "Travel"},
-            }
-        ]
-    )
+    state = make_state(projects=[travel_project])
     code, stdout, stderr, final = run_cli(
         [
             "-j",
@@ -106,17 +98,13 @@ def test_add_todo_unknown_area(run_cli, make_state):
     assert "CreateOrUpdateItems" not in [call["name"] for call in final["calls"]]
 
 
-def test_add_todo_unknown_project(run_cli, make_state):
+def test_add_todo_unknown_project(run_cli, make_state, travel_project):
     """Fail add if the project title does not exist and list choices."""
     code, _, stderr, final = run_cli(
         ["add", "Buy batteries", "--project", "Missing"],
         make_state(
             projects=[
-                {
-                    "id": "project-travel",
-                    "type": "project",
-                    "attributes": {"title": "Travel"},
-                },
+                travel_project,
                 {
                     "id": "project-work",
                     "type": "project",
@@ -165,22 +153,20 @@ def test_add_todo_dry_run(run_cli, make_state):
     assert create_call["arguments"]["dryRun"] is True
 
 
-def test_complete_todo(run_cli, make_state):
-    """Complete the single matching to-do."""
-    state = make_state(
-        todos=[
-            {
-                "id": "todo-1",
-                "type": "to-do",
-                "attributes": {"title": "Buy batteries"},
-            }
-        ]
-    )
-    code, stdout, stderr, final = run_cli(["complete", "Buy batteries"], state)
+def check_completed(result):
+    """Assert a successful complete run and return the final server state."""
+    code, stdout, stderr, final = result
     assert code == 0
     assert stderr == ""
     assert "Completed: Buy batteries (todo-1)" in stdout
     assert final["todos"][0]["attributes"]["completed"] is True
+    return final
+
+
+def test_complete_todo(run_cli, make_state, open_todo):
+    """Complete the single matching to-do."""
+    state = make_state(todos=[open_todo])
+    final = check_completed(run_cli(["complete", "Buy batteries"], state))
     update_call = next(
         call for call in final["calls"] if call["name"] == "CreateOrUpdateItems"
     )
@@ -196,36 +182,16 @@ def test_complete_todo(run_cli, make_state):
     }
 
 
-def test_complete_todo_by_id(run_cli, make_state):
+def test_complete_todo_by_id(run_cli, make_state, open_todo):
     """Complete a to-do directly by UUID."""
-    state = make_state(
-        todos=[
-            {
-                "id": "todo-1",
-                "type": "to-do",
-                "attributes": {"title": "Buy batteries"},
-            }
-        ]
-    )
-    code, stdout, stderr, final = run_cli(["complete", "--id", "todo-1"], state)
-    assert code == 0
-    assert stderr == ""
-    assert "Completed: Buy batteries (todo-1)" in stdout
-    assert final["todos"][0]["attributes"]["completed"] is True
+    state = make_state(todos=[open_todo])
+    final = check_completed(run_cli(["complete", "--id", "todo-1"], state))
     assert final["calls"][0]["name"] == "CreateOrUpdateItems"
 
 
-def test_complete_todo_dry_run(run_cli, make_state):
+def test_complete_todo_dry_run(run_cli, make_state, open_todo):
     """Do not modify Things during a complete dry run."""
-    state = make_state(
-        todos=[
-            {
-                "id": "todo-1",
-                "type": "to-do",
-                "attributes": {"title": "Buy batteries"},
-            }
-        ]
-    )
+    state = make_state(todos=[open_todo])
     code, stdout, stderr, final = run_cli(
         ["complete", "Buy batteries", "--dry-run"], state
     )
@@ -239,22 +205,14 @@ def test_complete_todo_dry_run(run_cli, make_state):
     assert update_call["arguments"]["dryRun"] is True
 
 
-def test_complete_todo_ambiguous(run_cli, make_state):
+def test_complete_todo_ambiguous(run_cli, make_state, open_todo):
     """Change nothing if several to-dos match."""
-    state = make_state(
-        todos=[
-            {
-                "id": "todo-1",
-                "type": "to-do",
-                "attributes": {"title": "Buy batteries"},
-            },
-            {
-                "id": "todo-2",
-                "type": "to-do",
-                "attributes": {"title": "Buy batteries for remote"},
-            },
-        ]
-    )
+    second = {
+        "id": "todo-2",
+        "type": "to-do",
+        "attributes": {"title": "Buy batteries for remote"},
+    }
+    state = make_state(todos=[open_todo, second])
     code, _, stderr, final = run_cli(["complete", "Buy"], state)
     assert code == 1
     assert "Multiple to-dos match" in stderr

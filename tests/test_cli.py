@@ -8,15 +8,20 @@ import things as api
 from things_cli import cli, targets
 
 
-def test_methods(run_cli, things_db):
-    """Invoke all read commands with all output formats."""
-    parser = cli.ThingsCLI(database=things_db).get_parser()
+def command_choices(parser):
+    """Return the subcommand choices of the CLI parser."""
     subparsers = next(
         action
         for action in parser._actions
         if getattr(action, "choices", None) and "today" in action.choices
     )
-    for command in subparsers.choices:
+    return subparsers.choices
+
+
+def test_methods(run_cli, things_db):
+    """Invoke all read commands with all output formats."""
+    parser = cli.ThingsCLI(database=things_db).get_parser()
+    for command in command_choices(parser):
         if command not in [
             "feedback",
             "search",
@@ -38,9 +43,9 @@ def test_methods(run_cli, things_db):
                 assert stderr == ""
                 assert expected in stdout
         elif command in ["logtoday", "logyesterday"]:
-            code, _, _, _ = run_cli([command])
+            code, _, stderr, _ = run_cli([command])
             assert code == 0
-            assert stdout
+            assert stderr == ""
         elif command == "search":
             code, stdout, _, _ = run_cli([command, "To-Do in Inbox"])
             assert code == 0
@@ -166,12 +171,9 @@ def test_add_completion_and_parser_wiring(things_db):
         == []
     )
 
-    subparsers = next(
-        action
-        for action in parser._actions
-        if getattr(action, "choices", None) and "today" in action.choices
-    )
-    add_actions = {action.dest: action for action in subparsers.choices["add"]._actions}
+    add_actions = {
+        action.dest: action for action in command_choices(parser)["add"]._actions
+    }
     assert add_actions["area"].completer is targets.complete_area_titles
     assert add_actions["project"].completer is targets.complete_project_titles
     global_actions = {action.dest: action for action in parser._actions}

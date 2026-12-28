@@ -35,6 +35,22 @@ def things_db(tmp_path_factory):
 
 
 @pytest.fixture
+def travel_project():
+    """Return a fake project item for the MCP server state."""
+    return {
+        "id": "project-travel",
+        "type": "project",
+        "attributes": {"title": "Travel"},
+    }
+
+
+@pytest.fixture
+def open_todo():
+    """Return a fake open to-do for the MCP server state."""
+    return {"id": "todo-1", "type": "to-do", "attributes": {"title": "Buy batteries"}}
+
+
+@pytest.fixture
 def make_state():
     """Return a helper that builds a fake MCP server state."""
 
