@@ -2,21 +2,18 @@
 
 """A simple Python 3 CLI to read your Things app data."""
 
-from __future__ import print_function
-
 import argparse
 import csv
 from datetime import datetime
 from io import StringIO
 import json
 import sys
-from typing import Dict
 import webbrowser
 from xml.dom import minidom
 import xml.etree.ElementTree as ETree
 from xml.etree.ElementTree import Element, SubElement
 
-import argcomplete  # type: ignore
+import argcomplete
 import things as api
 
 from things_cli import __version__
@@ -139,7 +136,7 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
             fieldnames.remove("items")
         if "checklist" in fieldnames:
             fieldnames.remove("checklist")
-        fieldnames.sort()  # Because task content affects the order that fields are discovered above
+        fieldnames.sort()  # Order depends on fields discovered above
 
         output = StringIO()
         writer = csv.DictWriter(
@@ -314,7 +311,10 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
         #                     help="anonymize output", dest="anonymize")
 
         parser.add_argument(
-            "-p", "--filter-project", dest="filter_project", help="filter by project (UUID)"
+            "-p",
+            "--filter-project",
+            dest="filter_project",
+            help="filter by project (UUID)",
         )
         parser.add_argument(
             "-a", "--filter-area", dest="filter_area", help="filter by area (UUID)"
@@ -422,7 +422,7 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
 
             self.parse_command(defaults, args)
 
-    def parse_command(self, defaults: Dict, args):
+    def parse_command(self, defaults: dict, args):
         """Handle given command."""
 
         command = args.command
@@ -457,10 +457,10 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
             self.print_tasks(structure)
         elif command == "logtoday":
             today = datetime.now().strftime("%Y-%m-%d")
-            result = getattr(api, "logbook")(**defaults, stop_date=today)
+            result = api.logbook(**defaults, stop_date=today)
             self.print_tasks(result)
         elif command == "createdtoday":
-            result = getattr(api, "last")("1d")
+            result = api.last("1d")
             self.print_tasks(result)
         elif command == "upcoming":
             result = getattr(api, command)(**defaults)

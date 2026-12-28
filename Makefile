@@ -4,7 +4,6 @@ SRC_CORE=things_cli
 SRC_TEST=tests
 PYTHON=python3
 PYDOC=pydoc3
-PIP=pip3
 
 DATE:=$(shell date +"%Y-%m-%d")
 VERSION=$(shell $(PYTHON) -c 'import things_cli; print(things_cli.__version__)')
@@ -45,53 +44,24 @@ clean: ## Cleanup
 	@rm -rf .pytest_cache .ruff_cache .mypy_cache $(SRC_CORE)/.mypy_cache $(SRC_TEST)/.mypy_cache
 	@rm -f .coverage coverage.xml
 
-auto-style: ## Style the code
-	@echo "isort..."
-	@if type isort >/dev/null 2>&1 ; then isort . ; \
-	 else echo "SKIPPED. Run '$(PIP) install isort' first." >&2 ; fi
-	@echo "autoflake..."
-	@if type autoflake >/dev/null 2>&1 ; then autoflake -r --in-place --remove-unused-variables . ; \
-	 else echo "SKIPPED. Run '$(PIP) install isort' first." >&2 ; fi
-	@echo "black..."
-	@if type black >/dev/null 2>&1 ; then black $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install black' first." >&2 ; fi
+auto-style: ## Format and fix the code
+	@uv run --group dev ruff format .
+	@uv run --group dev ruff check --fix .
 
-code-style: ## Test the code style
-	@echo Pycodestyle...
-	@if type pycodestyle >/dev/null 2>&1 ; then pycodestyle $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install pycodestyle' first." >&2 ; fi
-	@echo Pydocstyle...
-	@if type pydocstyle >/dev/null 2>&1 ; then pydocstyle $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install pydocstyle' first." >&2 ; fi
+code-style: ## Check the code formatting
+	@uv run --group dev ruff format --check .
 
 code-count: ## Count the code
 	@if type cloc >/dev/null 2>&1 ; then cloc $(SRC_CORE) ; \
 	 else echo "SKIPPED. Run 'brew install cloc' first." >&2 ; fi
 
-code-lint: ## Lint the code
-	@echo Ruff...
-	@if type ruff >/dev/null 2>&1 ; then ruff $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install ruff' first." >&2 ; fi
-	@echo Pylama...
-	@if type pylama >/dev/null 2>&1 ; then pylama $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install pylama' first." >&2 ; fi
-	@echo Pylint...
-	@if type pylint >/dev/null 2>&1 ; then pylint -sn $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install pylint' first." >&2 ; fi
-	@echo Flake...
-	@if type flake8 >/dev/null 2>&1 ; then flake8 $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install flake8' first." >&2 ; fi
-	@echo Pyright...
-	@if type pyright >/dev/null 2>&1 ; then PYRIGHT_PYTHON_FORCE_VERSION=latest pyright $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run 'npm install -f pyright' first." >&2 ; fi
-	@echo MyPy...
-	@if type mypy >/dev/null 2>&1 ; then mypy --ignore-missing-imports $(SRC_CORE) ; \
-	 else echo "SKIPPED. Run '$(PIP) install mypy' first." >&2 ; fi
+code-lint: ## Lint and type-check the code
+	@uv run --group dev ruff check .
+	@uv run --group dev ty check $(SRC_CORE) $(SRC_TEST)
 
-lint: code-style code-lint  ## Lint everything
+lint: code-style code-lint ## Lint everything
 
 deps-update: ## Update the dependencies
-	@type uv >/dev/null 2>&1 || (echo "Run 'brew install uv' first." >&2 ; exit 1)
 	@uv lock --upgrade
 
 deps-install: ## Install the dependencies
@@ -114,7 +84,6 @@ build: clean ## Build the code
 	@uv build
 
 upload: build ## Upload the code
-	@type uv >/dev/null 2>&1 || (echo "Run 'brew install uv' first." >&2 ; exit 1)
 	@echo "Using UV_PUBLISH_TOKEN or the configured keyring"
 	@uv publish
 
