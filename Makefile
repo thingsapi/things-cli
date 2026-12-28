@@ -5,7 +5,6 @@ SRC_TEST=tests
 PYTHON=python3
 PYDOC=pydoc3
 PIP=pip3
-PIPENV=pipenv
 
 DATE:=$(shell date +"%Y-%m-%d")
 VERSION=$(shell $(PYTHON) -c 'import things_cli; print(things_cli.__version__)')
@@ -21,24 +20,20 @@ help: ## Print help for each target
 		| sort | awk 'BEGIN {FS=":.* ## "}; {printf "%-25s %s\n", $$1, $$2};'
 
 run: ## Run the code
-	@$(PYTHON) -m $(SRC_CORE).$(MAIN)
+	@uv run python -m $(SRC_CORE).$(MAIN)
 
 install: ## Install the code
-	@$(PYTHON) setup.py install
+	@uv sync
 
 uninstall: ## Uninstall the code
-	@$(PIP) uninstall -y things-cli
+	@uv pip uninstall things-cli
 
 test: ## Test the code
-	@type coverage >/dev/null 2>&1 || (echo "Run '$(PIP) install coverage' first." >&2 ; exit 1)
-	@coverage erase
-	@coverage run -a -m $(SRC_TEST).test_things_cli
-	@coverage report
-	@coverage html
+	@uv run --group dev pytest --cov=$(SRC_CORE) --cov-report=term-missing --cov-report=xml --cov-report=html
 
 .PHONY: doc
 doc: ## Document the code
-	@$(PYDOC) $(SRC_CORE).cli
+	@uv run python -m pydoc $(SRC_CORE).cli
 
 .PHONY: clean
 clean: ## Cleanup
@@ -47,8 +42,8 @@ clean: ## Cleanup
 	@find . -name __pycache__ -delete
 	@rm -rf htmlcov
 	@rm -rf build dist *.egg-info .eggs
-	@rm -rf $(SRC_CORE)/.mypy_cache $(SRC_TEST)/.mypy_cache .mypy_cache
-	@rm -f .coverage
+	@rm -rf .pytest_cache .ruff_cache .mypy_cache $(SRC_CORE)/.mypy_cache $(SRC_TEST)/.mypy_cache
+	@rm -f .coverage coverage.xml
 
 auto-style: ## Style the code
 	@echo "isort..."
@@ -95,10 +90,12 @@ code-lint: ## Lint the code
 
 lint: code-style code-lint  ## Lint everything
 
+deps-update: ## Update the dependencies
+	@type uv >/dev/null 2>&1 || (echo "Run 'brew install uv' first." >&2 ; exit 1)
+	@uv lock --upgrade
+
 deps-install: ## Install the dependencies
-	@#type $(PIPENV) >/dev/null 2>&1 || (echo "Run '$(PIP) install pipenv' first." >&2 ; exit 1)
-	@#$(PIPENV) install
-	@$(PIP) install -r requirements.txt
+	@uv sync --group dev
 
 feedback: ## Give feedback
 	@open https://github.com/thingsapi/things-cli/issues
@@ -111,18 +108,15 @@ release: build ## Create a new release
 	@echo Making release for version "$(VERSION)". Press ENTER to continue...
 	@echo "########################"
 	@read
-	@gh release create "v$(VERSION)" -t "Release $(VERSION) ($(DATE))" 'dist/$(APP)-$(VERSION).tar.gz'
+	@gh release create "v$(VERSION)" -t "Release $(VERSION) ($(DATE))" dist/*
 
 build: clean ## Build the code
-	@$(PYTHON) setup.py sdist bdist_wheel
+	@uv build
 
 upload: build ## Upload the code
-	@type twine >/dev/null 2>&1 || (echo "Run e.g. 'pip install twine' first." >&2 ; exit 1)
-	@echo "########################"
-	@echo "Using ~/.pypirc or environment variables TWINE_USERNAME and TWINE_PASSWORD"
-	@echo "See: https://packaging.python.org/specifications/pypirc/#using-a-pypi-token"
-	@echo "########################"
-	@twine upload dist/$(APP)*
+	@type uv >/dev/null 2>&1 || (echo "Run 'brew install uv' first." >&2 ; exit 1)
+	@echo "Using UV_PUBLISH_TOKEN or the configured keyring"
+	@uv publish
 
 db-to-things:
 	@cp tests/main.sqlite* ~/Library/Group\ Containers/JLMPQHK86H.com.culturedcode.ThingsMac/ThingsData-*/Things\ Database.thingsdatabase/

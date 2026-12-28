@@ -19,9 +19,11 @@ A simple Python 3 CLI to read your [Things app](https://culturedcode.com/things)
 ## Install
 
 ```sh
-$ pip3 install things-cli
+$ uv tool install things-cli
 # or
-$ git clone https://github.com/thingsapi/things-cli && cd things-cli && make install
+$ pip3 install things-cli
+# or from a checkout
+$ git clone https://github.com/thingsapi/things-cli && cd things-cli && uv sync
 ```
 
 ## Examples

@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "things-cli"
+dynamic = ["version"]
+description = "A simple Python 3 CLI to read your Things app data."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Alexander Willner", email = "alex@willner.ws" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: MacOS :: MacOS X",
+    "Natural Language :: English",
+]
+dependencies = [
+    "argcomplete>=3.0.0",
+    "things.py>=0.0.15",
+]
+
+[project.urls]
+Homepage = "https://github.com/thingsapi/things-cli"
+
+[project.scripts]
+things-cli = "things_cli.cli:main"
+
+[tool.hatch.version]
+path = "things_cli/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["things_cli"]
+
+[dependency-groups]
+dev = [
+    "coverage>=7.0",
+    "pre-commit>=4.0",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.17.0",
+    "ty>=1.0.0",
+]
