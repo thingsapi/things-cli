@@ -91,6 +91,17 @@ def test_logbook_date(run_cli):
     assert code == 0
 
 
+def test_gantt_output(run_cli):
+    """Render the gantt chart as a styled mermaid document."""
+    code, stdout, stderr, _ = run_cli(["-g", "-r", "all"])
+    assert code == 0
+    assert stderr == ""
+    assert stdout.startswith("%%{init:")
+    assert "\ngantt\n" in stdout
+    assert "todayMarker off" in stdout
+    assert "section " in stdout
+
+
 def test_csv(run_cli, things_db):
     """Render tasks as CSV."""
     code, stdout, _, _ = run_cli(["-d", things_db, "-c", "anytime"])

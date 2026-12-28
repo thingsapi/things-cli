@@ -61,11 +61,7 @@ class ThingsCLI:  # pylint: disable=too-many-instance-attributes
         elif self.print_csv:
             print(formatters.csv_dumps(tasks))
         elif self.print_gantt:
-            print("gantt")
-            print("  dateFormat  YYYY-MM-DD")
-            print("  title       Things To-Dos")
-            print("  excludes    weekends")
-            print(formatters.gantt_dumps(tasks))
+            print(formatters.gantt_dumps(tasks), end="")
         else:
             print(formatters.txt_dumps(tasks), end="")
 

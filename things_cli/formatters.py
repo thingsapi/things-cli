@@ -7,6 +7,30 @@ import xml.etree.ElementTree as ETree
 from xml.etree.ElementTree import Element, SubElement
 
 
+_GANTT_SETTINGS = (
+    "  dateFormat  YYYY-MM-DD\n"
+    "  axisFormat  %d.%m.\n"
+    "  todayMarker off\n"
+    "  title       Things To-Dos"
+)
+
+GANTT_INIT = (
+    "%%{init: {'theme':'base','themeVariables':{"
+    "'fontFamily':'-apple-system, Helvetica, Arial, sans-serif',"
+    "'primaryColor':'#f5f5f4','primaryTextColor':'#1c1917',"
+    "'primaryBorderColor':'#a8a29e','lineColor':'#a8a29e',"
+    "'gridColor':'#e7e5e4','taskBkgColor':'#e7e5e4',"
+    "'taskBorderColor':'#a8a29e','taskTextColor':'#1c1917',"
+    "'taskTextOutsideColor':'#44403c','activeTaskBkgColor':'#d6d3d1',"
+    "'activeTaskBorderColor':'#78716c','doneTaskBkgColor':'#fafaf9',"
+    "'doneTaskBorderColor':'#d6d3d1','critBkgColor':'#fee2e2',"
+    "'critBorderColor':'#fca5a5','todayLineColor':'transparent'},"
+    "'gantt':{'useWidth':1400,'barHeight':26,'barGap':8,'topPadding':70,"
+    "'leftPadding':180,'gridLineStartPadding':40,'fontSize':14,"
+    "'sectionFontSize':15,'axisFormat':'%d.%m.','topAxis':false}}}%%"
+)
+
+
 def gantt_dumps(tasks, array=None):
     """Convert tasks into a mermaid-js Gantt chart."""
     result = ""
@@ -19,7 +43,7 @@ def gantt_dumps(tasks, array=None):
         result += f"  section {group}\n"
         for item in array[group]:
             result += item
-    return result
+    return f"{GANTT_INIT}\ngantt\n{_GANTT_SETTINGS}\n{result}"
 
 
 def _gantt_add_task(task, array):

@@ -74,7 +74,7 @@ $ ./bin/things-cli today
 
 % things-cli --opml --recursive all > all.opml && open all.opml
 
-% things-cli --gantt --recursive all > all.mmd && mmdc -i all.mmd -o all.png && open all.png
+% things-cli --gantt --recursive all > all.mmd && mmdc -i all.mmd -o all.png -w 1400 -b white -s 2 && open all.png
 
 ```
 
