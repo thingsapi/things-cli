@@ -7,9 +7,9 @@ import shlex
 import shutil
 import subprocess
 import time
-import unicodedata
 
 from things_cli import __version__
+from things_cli.targets import normalize_title
 
 
 THINGSCLI_ENV = "THINGSCLI"
@@ -192,14 +192,6 @@ def _result_text(result):
     return "\n".join(parts).strip()
 
 
-def normalize_title(title):
-    """Normalize a title for case- and diacritic-insensitive comparison."""
-    decomposed = unicodedata.normalize("NFKD", title or "")
-    return "".join(
-        character for character in decomposed if not unicodedata.combining(character)
-    ).casefold()
-
-
 def find_items(client, **filters):
     """Find all matching items, following pagination."""
     items = []
@@ -225,6 +217,18 @@ def _multiple_matches(label, title, items):
     return "\n".join(lines)
 
 
+def _available_items_message(kind, title, items):
+    lines = [f"{kind.capitalize()} not found: {title}", f"Available {kind}s:"]
+    ordered = sorted(
+        items,
+        key=lambda item: normalize_title(item.get("attributes", {}).get("title", "")),
+    )
+    for item in ordered:
+        item_title = item.get("attributes", {}).get("title", "")
+        lines.append(f"  {item_title} ({item.get('id', '?')})")
+    return "\n".join(lines)
+
+
 def resolve_container(client, kind, title):
     """Resolve an area or project title to its id."""
     matches = find_items(client, types=[kind], title=title)
@@ -235,6 +239,9 @@ def resolve_container(client, kind, title):
         if normalize_title(item.get("attributes", {}).get("title")) == wanted
     ]
     if not exact:
+        available = find_items(client, types=[kind])
+        if available:
+            raise MCPError(_available_items_message(kind, title, available))
         raise MCPError(f"{kind.capitalize()} not found: {title}")
     if len(exact) > 1:
         raise MCPError(_multiple_matches(f"{kind}s", title, exact))
@@ -242,7 +249,14 @@ def resolve_container(client, kind, title):
 
 
 def add_todo(  # pylint: disable=too-many-arguments,too-many-positional-arguments
-    client, title, area=None, project=None, notes=None, when=None, deadline=None
+    client,
+    title,
+    area=None,
+    project=None,
+    notes=None,
+    when=None,
+    deadline=None,
+    dry_run=False,
 ):
     """Create a to-do through the Things MCP server and return it."""
     if area and project:
@@ -258,40 +272,43 @@ def add_todo(  # pylint: disable=too-many-arguments,too-many-positional-argument
         attributes["when"] = when
     if deadline is not None:
         attributes["deadline"] = deadline
-    result = client.call(
-        "CreateOrUpdateItems",
-        {"items": [{"type": "to-do", "attributes": attributes}]},
-    )
+    arguments = {"items": [{"type": "to-do", "attributes": attributes}]}
+    if dry_run:
+        arguments["dryRun"] = True
+    result = client.call("CreateOrUpdateItems", arguments)
     items = result.get("items", [])
     if len(items) != 1:
         raise MCPError("thingscli returned no created to-do")
     return items[0]
 
 
-def complete_todo(client, title):
-    """Complete the single open to-do matching the title."""
-    matches = find_items(client, types=["to-do"], title=title)
-    if not matches:
-        raise MCPError(f"No open to-do matches: {title}")
-    if len(matches) > 1:
-        raise MCPError(_multiple_matches("to-dos", title, matches))
-    item = matches[0]
-    item_id = item.get("id")
-    if not item_id:
-        raise MCPError("thingscli returned a to-do without an id")
-    result = client.call(
-        "CreateOrUpdateItems",
-        {
-            "items": [
-                {
-                    "type": "to-do",
-                    "id": item_id,
-                    "operation": "update",
-                    "attributes": {"completed": True},
-                }
-            ]
-        },
-    )
+def complete_todo(client, title=None, item_id=None, dry_run=False):
+    """Complete one open to-do by title or UUID."""
+    target_id = item_id
+    if not target_id:
+        if not title:
+            raise MCPError("Provide a to-do title or UUID")
+        matches = find_items(client, types=["to-do"], title=title)
+        if not matches:
+            raise MCPError(f"No open to-do matches: {title}")
+        if len(matches) > 1:
+            raise MCPError(_multiple_matches("to-dos", title, matches))
+        target_id = matches[0].get("id")
+        if not target_id:
+            raise MCPError("thingscli returned a to-do without an id")
+    arguments = {
+        "items": [
+            {
+                "type": "to-do",
+                "id": target_id,
+                "operation": "update",
+                "attributes": {"completed": True},
+            }
+        ]
+    }
+    if dry_run:
+        arguments["dryRun"] = True
+    result = client.call("CreateOrUpdateItems", arguments)
     items = result.get("items", [])
     if len(items) != 1:
         raise MCPError("thingscli returned no completed to-do")

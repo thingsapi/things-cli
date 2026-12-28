@@ -39,6 +39,7 @@ def find_items(state, arguments):
 
 
 def create_or_update_items(state, arguments):
+    dry_run = bool(arguments.get("dryRun"))
     results = []
     for requested in arguments.get("items", []):
         attributes = dict(requested.get("attributes", {}))
@@ -50,12 +51,23 @@ def create_or_update_items(state, arguments):
             )
             if existing is None:
                 return None, f"Unknown to-do id: {requested.get('id')}"
-            existing.setdefault("attributes", {}).update(attributes)
-            result = {
-                "id": existing["id"],
-                "type": existing["type"],
-                "attributes": existing["attributes"],
-            }
+            if dry_run:
+                merged = dict(existing.get("attributes", {}))
+                merged.update(attributes)
+                result = {
+                    "id": existing["id"],
+                    "type": existing["type"],
+                    "attributes": merged,
+                }
+            else:
+                existing.setdefault("attributes", {}).update(attributes)
+                result = {
+                    "id": existing["id"],
+                    "type": existing["type"],
+                    "attributes": existing["attributes"],
+                }
+        elif dry_run:
+            result = {"type": requested["type"], "attributes": attributes}
         else:
             state["nextId"] = state.get("nextId", 1) + 1
             result = {
@@ -65,7 +77,10 @@ def create_or_update_items(state, arguments):
             }
             state.setdefault("todos", []).append(result)
         results.append(result)
-    return {"items": results}, None
+    response = {"items": results}
+    if dry_run:
+        response["dryRun"] = True
+    return response, None
 
 
 def call_tool(state, name, arguments):
