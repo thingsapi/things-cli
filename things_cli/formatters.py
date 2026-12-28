@@ -9,7 +9,7 @@ from xml.etree.ElementTree import Element, SubElement
 
 _GANTT_SETTINGS = (
     "  dateFormat  YYYY-MM-DD\n"
-    "  axisFormat  %d.%m.\n"
+    "  axisFormat  %b %d\n"
     "  todayMarker off\n"
     "  title       Things To-Dos"
 )
@@ -27,7 +27,7 @@ GANTT_INIT = (
     "'critBorderColor':'#fca5a5','todayLineColor':'transparent'},"
     "'gantt':{'useWidth':1400,'barHeight':26,'barGap':8,'topPadding':70,"
     "'leftPadding':180,'gridLineStartPadding':40,'fontSize':14,"
-    "'sectionFontSize':15,'axisFormat':'%d.%m.','topAxis':false}}}%%"
+    "'sectionFontSize':15,'axisFormat':'%b %d','topAxis':false}}}%%"
 )
 
 

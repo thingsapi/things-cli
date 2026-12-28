@@ -99,6 +99,7 @@ def test_gantt_output(run_cli):
     assert stdout.startswith("%%{init:")
     assert "\ngantt\n" in stdout
     assert "todayMarker off" in stdout
+    assert "axisFormat  %b %d" in stdout
     assert "section " in stdout
 
 
